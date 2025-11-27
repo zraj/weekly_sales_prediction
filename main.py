@@ -158,7 +158,14 @@ if uploaded_file is not None:
         st.dataframe(filtered_df.head())
         
         fig = px.line(filtered_df, x='Date', y='Weekly_Sales', title='Historical Weekly Sales', template='plotly_dark')
-        fig.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
+        fig.update_layout(
+            paper_bgcolor='rgba(0,0,0,0)', 
+            plot_bgcolor='rgba(0,0,0,0)',
+            font=dict(color='#FFFFFF'),
+            title_font=dict(size=20, color='#7FDBFF'),
+            xaxis=dict(showgrid=True, gridcolor='#1e3a56'),
+            yaxis=dict(showgrid=True, gridcolor='#1e3a56')
+        )
         st.plotly_chart(fig, use_container_width=True)
         
         # --- Preprocessing for Models ---
@@ -260,7 +267,16 @@ if uploaded_file is not None:
                         })
                         
                         fig_forecast = go.Figure()
-                        fig_forecast.update_layout(template='plotly_dark', paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
+                        fig_forecast.update_layout(
+                            template='plotly_dark', 
+                            paper_bgcolor='rgba(0,0,0,0)', 
+                            plot_bgcolor='rgba(0,0,0,0)',
+                            font=dict(color='#FFFFFF'),
+                            title_font=dict(size=20, color='#7FDBFF'),
+                            xaxis=dict(showgrid=True, gridcolor='#1e3a56'),
+                            yaxis=dict(showgrid=True, gridcolor='#1e3a56'),
+                            legend=dict(font=dict(color='#FFFFFF'))
+                        )
                         fig_forecast.add_trace(go.Scatter(x=forecast_df['Date'], y=forecast_df['Actual'], name='Actual', line=dict(color='blue')))
                         fig_forecast.add_trace(go.Scatter(x=forecast_df['Date'], y=forecast_df['Forecast'], name='Historical Forecast', line=dict(color='orange')))
                         
@@ -401,7 +417,14 @@ if uploaded_file is not None:
                                       color_discrete_map={False: '#00A8E8', True: '#FF4136'},
                                       title="Anomaly Detection on Sales",
                                       template='plotly_dark')
-                    fig_ae.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
+                    fig_ae.update_layout(
+                        paper_bgcolor='rgba(0,0,0,0)', 
+                        plot_bgcolor='rgba(0,0,0,0)',
+                        font=dict(color='#FFFFFF'),
+                        title_font=dict(size=20, color='#7FDBFF'),
+                        xaxis=dict(showgrid=True, gridcolor='#1e3a56'),
+                        yaxis=dict(showgrid=True, gridcolor='#1e3a56')
+                    )
                     st.plotly_chart(fig_ae, use_container_width=True)
                     
                     # แสดงตารางข้อมูลที่ผิดปกติ
