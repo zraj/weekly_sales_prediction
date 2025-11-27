@@ -10,6 +10,71 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error
 # ตั้งค่าหน้าเว็บ
 st.set_page_config(page_title="Sales Forecasting & Anomaly Detection", layout="wide")
 
+# Custom CSS for Deep Blue Theme
+st.markdown("""
+    <style>
+    /* Main Background with Gradient */
+    .stApp {
+        background: linear-gradient(180deg, #021019 0%, #052035 100%);
+        color: #ffffff;
+    }
+    
+    /* Sidebar */
+    [data-testid="stSidebar"] {
+        background-color: #020a10;
+        border-right: 1px solid #1e3a56;
+    }
+    
+    /* Inputs (Selectbox, Text Input) */
+    .stSelectbox > div > div {
+        background-color: #0e2a42 !important;
+        color: white !important;
+        border: 1px solid #4DB8FF;
+    }
+    
+    /* Buttons */
+    .stButton > button {
+        background-color: #0077B6;
+        color: white;
+        border-radius: 8px;
+        border: none;
+        padding: 0.5rem 1rem;
+        transition: all 0.3s ease;
+    }
+    .stButton > button:hover {
+        background-color: #0096C7;
+        box-shadow: 0 0 10px rgba(0, 119, 182, 0.5);
+    }
+    
+    /* Headers */
+    h1, h2, h3 {
+        color: #7FDBFF !important; /* Neon Blue */
+        font-family: 'Segoe UI', sans-serif;
+        text-shadow: 0 0 10px rgba(127, 219, 255, 0.3);
+    }
+    
+    /* Metrics */
+    [data-testid="stMetricValue"] {
+        color: #4DB8FF !important;
+    }
+    [data-testid="stMetricLabel"] {
+        color: #A0AAB5 !important;
+    }
+    
+    /* Dataframe/Tables */
+    [data-testid="stDataFrame"] {
+        background-color: rgba(14, 42, 66, 0.5);
+        border-radius: 10px;
+        padding: 10px;
+    }
+    
+    /* Text */
+    p, label, .stMarkdown {
+        color: #E0E0E0 !important;
+    }
+    </style>
+""", unsafe_allow_html=True)
+
 # หัวข้อหลัก
 st.title("📊 Sales Forecasting & Anomaly Detection System")
 
@@ -92,7 +157,8 @@ if uploaded_file is not None:
         st.subheader(f"Sales Data for Store {selected_store}, Dept {selected_dept}")
         st.dataframe(filtered_df.head())
         
-        fig = px.line(filtered_df, x='Date', y='Weekly_Sales', title='Historical Weekly Sales')
+        fig = px.line(filtered_df, x='Date', y='Weekly_Sales', title='Historical Weekly Sales', template='plotly_dark')
+        fig.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig, use_container_width=True)
         
         # --- Preprocessing for Models ---
@@ -194,18 +260,19 @@ if uploaded_file is not None:
                         })
                         
                         fig_forecast = go.Figure()
+                        fig_forecast.update_layout(template='plotly_dark', paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
                         fig_forecast.add_trace(go.Scatter(x=forecast_df['Date'], y=forecast_df['Actual'], name='Actual', line=dict(color='blue')))
                         fig_forecast.add_trace(go.Scatter(x=forecast_df['Date'], y=forecast_df['Forecast'], name='Historical Forecast', line=dict(color='orange')))
                         
-                        # --- 2. การพยากรณ์อนาคต (4 สัปดาห์ข้างหน้า) ---
-                        st.subheader("Future Forecast (Next 4 Weeks)")
+                        # --- 2. การพยากรณ์อนาคต (3 เดือนข้างหน้า) ---
+                        st.subheader("Future Forecast (Next 3 Months)")
                         
-                        # ขยายข้อมูลไปข้างหน้า 4 สัปดาห์ โดยใช้ข้อมูลจากปีก่อนหน้า (Seasonality)
+                        # ขยายข้อมูลไปข้างหน้า 12 สัปดาห์ (ประมาณ 3 เดือน) โดยใช้ข้อมูลจากปีก่อนหน้า (Seasonality)
                         # เราจะยืมฟีเจอร์ Exogenous จาก 52 สัปดาห์ที่แล้ว
                         last_date = df_model_input['Date'].iloc[-1]
                         future_rows = []
                         
-                        for i in range(1, 5): # 4 weeks
+                        for i in range(1, 13): # 12 weeks (approx 3 months)
                             future_date = last_date + pd.Timedelta(weeks=i)
                             # Find index 52 weeks ago
                             # Since df_model_input is sorted and contiguous (mostly), we can try iloc[-52]
@@ -255,7 +322,7 @@ if uploaded_file is not None:
                             future_preds = []
                             current_history_len = len(df_model_input)
                             
-                            for i in range(4):
+                            for i in range(12):
                                 # Sequence: [End of History + i - 52  :  End of History + i]
                                 # Index of row to predict: current_history_len + i
                                 # Input slice: [current_history_len + i - 52 : current_history_len + i]
@@ -282,7 +349,7 @@ if uploaded_file is not None:
                             future_dates = df_future['Date']
                             fig_forecast.add_trace(go.Scatter(x=future_dates, y=future_preds, name='Future Forecast', line=dict(color='green', dash='dash')))
                             
-                            fig_forecast.update_layout(title="Actual vs Forecast Sales (with 1-Month Future Prediction)")
+                            fig_forecast.update_layout(title="Actual vs Forecast Sales (with Future Prediction)")
                             st.plotly_chart(fig_forecast, use_container_width=True)
                             
                             # แสดงตารางผลลัพธ์
@@ -331,8 +398,10 @@ if uploaded_file is not None:
                     })
                     
                     fig_ae = px.scatter(anomaly_df, x='Date', y='Sales', color='IsAnomaly', 
-                                      color_discrete_map={False: 'blue', True: 'red'},
-                                      title="Anomaly Detection on Sales")
+                                      color_discrete_map={False: '#00A8E8', True: '#FF4136'},
+                                      title="Anomaly Detection on Sales",
+                                      template='plotly_dark')
+                    fig_ae.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
                     st.plotly_chart(fig_ae, use_container_width=True)
                     
                     # แสดงตารางข้อมูลที่ผิดปกติ
